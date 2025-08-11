@@ -33,6 +33,8 @@
     "@mui/x-date-pickers": "^6.14.0",
     "@reduxjs/toolkit": "^1.9.5",
     "axios": "^1.5.0",
+    "chart.js": "^4.5.0",
+    "chartjs-adapter-date-fns": "^3.0.0",
     "export-to-csv": "^1.1.0",
     "luxon": "^3.4.3",
     "react": "^18.2.0",

@@ -5,14 +5,19 @@ import {
   ThemeProvider,
   styled,
 } from '@mui/material';
-import theme from './theme';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import Home from 'src/routes/Home';
 import { Provider as ReduxProvider, useSelector } from 'react-redux';
+
+import theme from './theme';
+import Home from 'src/routes/Home';
+import Sensors from 'src/routes/Sensors';
+import Ds18b20Demo from 'src/routes/Sensors/Ds18b20Demo';
+
 import { store } from 'src/store/configure';
+
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer, toast } from 'react-toastify';
-import Sensors from 'src/routes/Sensors';
+
 import {
   sensorDataLoadingSelector,
   spottersListErrorSelector,
@@ -23,46 +28,36 @@ const StyledBackdrop = styled(Backdrop)(({ theme }) => ({
   zIndex: theme.zIndex.drawer,
 }));
 
-function Contents() {
-  // Loading Selectors
-  const spottersRequestLoading = useSelector(spottersListLoadingSelector);
-  const sensorDataLoading = useSelector(sensorDataLoadingSelector);
+function Contents(): JSX.Element {
+  // Loading indicators
+  const spottersLoading = useSelector(spottersListLoadingSelector);
+  const sensorLoading = useSelector(sensorDataLoadingSelector);
+  const backdropOpen = spottersLoading || sensorLoading;
 
-  // Error Selectors
-  const spottersRequestError = useSelector(spottersListErrorSelector);
-
-  const backdropOpen = spottersRequestLoading || sensorDataLoading;
-
+  // Errors → toast
+  const spottersError = useSelector(spottersListErrorSelector);
   React.useEffect(() => {
-    if (spottersRequestError) toast.warn(spottersRequestError);
-  }, [spottersRequestError]);
+    if (spottersError) toast.warn(spottersError);
+  }, [spottersError]);
 
   return (
     <>
-      <ToastContainer
-        position="top-right"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick={false}
-        rtl
-        pauseOnFocusLoss={false}
-        draggable
-        pauseOnHover={false}
-        theme="light"
-      />
+      <ToastContainer position="top-right" autoClose={5000} theme="light" />
       <StyledBackdrop open={backdropOpen}>
         <CircularProgress color="primary" />
       </StyledBackdrop>
+
       <Routes>
-        <Route path="/" element={<Home />} />,
-        <Route path="/sensors" element={<Sensors />} />,
+        <Route path="/" element={<Home />} />
+        <Route path="/sensors" element={<Sensors />} />
+        {/* New demo route */}
+        <Route path="/sensors/ds18b20-demo" element={<Ds18b20Demo />} />
       </Routes>
     </>
   );
 }
 
-function App() {
+export default function App(): JSX.Element {
   return (
     <ReduxProvider store={store}>
       <ThemeProvider theme={theme}>
@@ -73,5 +68,3 @@ function App() {
     </ReduxProvider>
   );
 }
-
-export default App;
